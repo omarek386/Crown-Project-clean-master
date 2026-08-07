@@ -28,7 +28,7 @@ DEALLOCATE PREPARE stmt;
 -- 4) coupons table (shop-scoped; shop_id BIGINT UNSIGNED to match shops.id)
 CREATE TABLE IF NOT EXISTS coupons (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  shop_id BIGINT UNSIGNED NOT NULL,
+  shop_id INT NOT NULL,
   code VARCHAR(64) NOT NULL,
   type VARCHAR(16) NOT NULL,
   value DECIMAL(10,2) NOT NULL,

@@ -1,4 +1,74 @@
-{
-  "version": 1,
-  "bugs": []
-}
+[
+  {
+    "id": "bug-001",
+    "timestamp": "2026-08-07T00:00:00Z",
+    "error_message": "[db] IP mode: DB_HOST/DB_NAME not set; connection may fail on first use. | [db] mode: ip | DB_NAME: (not set) | host: (not set) | DB CONNECTING TO: undefined",
+    "file": "backend/db.ts",
+    "root_cause": "db.ts resolved the backend directory as path.resolve(__dirname, '..'), which is only correct for the compiled layout (backend/dist/db.js). Under `npm run dev:all` the backend runs via `npx ts-node api.ts`, so __dirname is already backend/ and dotenv looked for <repoRoot>/.env and <repoRoot>/../.env instead of backend/.env. Zero vars were injected, and because db.ts builds its mysql pool config at module scope, the pool was created with no user/password/database before api.ts's own dotenv.config() ran.",
+    "fix": "Only step up a directory when actually inside dist: `const backendDir = path.basename(__dirname) === 'dist' ? path.resolve(__dirname, '..') : __dirname;` This resolves backend/.env correctly under both ts-node and compiled dist layouts.",
+    "tags": ["dotenv", "env", "ts-node", "db", "startup", "config", "dist"],
+    "related_bugs": [],
+    "occurrences": 1,
+    "last_seen": "2026-08-07T00:00:00Z"
+  },
+  {
+    "id": "bug-002",
+    "timestamp": "2026-08-07T00:00:00Z",
+    "error_message": "ER_FK_INCOMPATIBLE_COLUMNS (errno 3780): Referencing column 'branch_id' and referenced column 'id' in foreign key constraint 'user_branch_assignments_ibfk_2' are incompatible. -> '[API] startup error', DB init aborted after only 4 tables.",
+    "file": "backend/db.ts",
+    "root_cause": "branches.id is INT AUTO_INCREMENT (db.ts:1433 and api.ts:569), but four tables that declare FOREIGN KEY (branch_id) REFERENCES branches(id) declared branch_id as BIGINT UNSIGNED: user_branch_assignments, branch_inventory, warehouses, payments. Looks like a blanket branch_id -> BIGINT UNSIGNED replacement; the comment right above branch_inventory (db.ts:1575) even states all FK columns must be INT to match branches.id. MySQL requires exact type match on both sides of an FK, so the first CREATE TABLE threw and aborted runInitializeDatabase() for the whole schema. Never reproduced on existing deployments because their tables already existed.",
+    "fix": "Changed branch_id to INT in the four FK-bearing tables (user_branch_assignments, branch_inventory, warehouses, payments) so it matches branches.id INT. Other branch_id columns that carry no FK were left alone.",
+    "tags": ["mysql", "foreign-key", "schema", "startup", "branch_id", "fresh-install", "ER_FK_INCOMPATIBLE_COLUMNS"],
+    "related_bugs": ["bug-001"],
+    "occurrences": 1,
+    "last_seen": "2026-08-07T00:00:00Z"
+  },
+  {
+    "id": "bug-003",
+    "timestamp": "2026-08-07T00:00:00Z",
+    "error_message": "ER_FK_INCOMPATIBLE_COLUMNS: Referencing column 'user_id' and referenced column 'id' in foreign key constraint 'sales_ibfk_2' are incompatible.",
+    "file": "backend/db.ts",
+    "root_cause": "Right after CREATE TABLE sales (which declares user_id INT NULL with FOREIGN KEY (user_id) REFERENCES users(id)), an unguarded `ALTER TABLE sales MODIFY COLUMN user_id BIGINT UNSIGNED NULL` tried to widen the column. users.id is INT, so MySQL rejected the change. Unlike the surrounding ALTERs this one had no try/catch, so it aborted runInitializeDatabase().",
+    "fix": "Changed to `ALTER TABLE sales MODIFY COLUMN user_id INT NULL` (keeps the intended nullability for pre-existing schemas, matches users.id) and wrapped it in the same try/catch pattern used by neighbouring statements.",
+    "tags": ["mysql", "foreign-key", "schema", "startup", "sales", "fresh-install", "ER_FK_INCOMPATIBLE_COLUMNS"],
+    "related_bugs": ["bug-002"],
+    "occurrences": 1,
+    "last_seen": "2026-08-07T00:00:00Z"
+  },
+  {
+    "id": "bug-004",
+    "timestamp": "2026-08-07T00:00:00Z",
+    "error_message": "ER_NO_SUCH_TABLE (errno 1146): Table 'crown_services_dev.sale_items' doesn't exist -- from `ALTER TABLE sale_items ADD COLUMN unit_id INT NULL` at db.ts:1787",
+    "file": "backend/db.ts",
+    "root_cause": "runInitializeDatabase() added the sale_items unit columns (unit_id, quantity_base_units) at ~line 1787, but sale_items is only created at ~line 1936. The loop catches ER_DUP_FIELDNAME only, so on a fresh DB the ER_NO_SUCH_TABLE propagated and aborted init. Never seen on existing deployments because the table was already there.",
+    "fix": "Moved the unit_id / quantity_base_units loop to just after the CREATE TABLE sale_items block, next to the other sale_items ADD COLUMN loops, and left a comment at the old location explaining why it cannot run there.",
+    "tags": ["mysql", "schema", "startup", "ordering", "sale_items", "fresh-install", "ER_NO_SUCH_TABLE"],
+    "related_bugs": ["bug-002", "bug-003"],
+    "occurrences": 1,
+    "last_seen": "2026-08-07T00:00:00Z"
+  },
+  {
+    "id": "bug-005",
+    "timestamp": "2026-08-07T00:00:00Z",
+    "error_message": "ER_FK_INCOMPATIBLE_COLUMNS on `ALTER TABLE shops ADD CONSTRAINT fk_shops_default_branch FOREIGN KEY (default_branch_id) REFERENCES branches(id)` -- swallowed by its catch, so the FK was silently never created.",
+    "file": "backend/db.ts",
+    "root_cause": "shops.default_branch_id was added as BIGINT UNSIGNED while branches.id is INT. The ADD CONSTRAINT that follows catches all errors, so the failure was invisible and the shop -> default branch FK simply did not exist.",
+    "fix": "Changed the ADD COLUMN to `default_branch_id INT NULL` so the constraint actually applies on fresh databases. Non-blocking (the column still works without the FK), and a no-op on existing databases where the column already exists.",
+    "tags": ["mysql", "foreign-key", "schema", "silent-failure", "shops", "branches"],
+    "related_bugs": ["bug-002"],
+    "occurrences": 1,
+    "last_seen": "2026-08-07T00:00:00Z"
+  },
+  {
+    "id": "bug-006",
+    "timestamp": "2026-08-07T00:00:00Z",
+    "error_message": "Unknown column 'business_name_ar' in 'field list' (inventory page); Unknown column 's.returned_amount' / 's.payment_status' in 'field list' and Table 'crown_services_dev.returns' / '.expenses' / '.customer_debt_payments' doesn't exist (dashboard)",
+    "file": "backend/scripts/run-migrations.ts",
+    "root_cause": "backend/sql/ holds 17 migration files but scripts/run-migrations.ts only listed 3 of them. The other 14 had been applied to production by hand over time, so nothing ever applied them to a fresh database. runInitializeDatabase() in db.ts does not cover them either. Result: a newly created DB is missing the returns / return_items / customer_debts / customer_debt_items / customer_debt_payments / expenses / sale_payments / product_units / coupons / tax_rates / accounts / hr_* tables and the sales.payment_status + sales.returned_amount columns, which the dashboard and inventory pages query directly.",
+    "fix": "Expanded the MIGRATIONS list in scripts/run-migrations.ts to all 16 schema files in dependency order (each file's header comment declares its prerequisite; on-account-workflow must precede on-account-paid-fields, which adds columns AFTER paid_at). Excluded seed_license_codes.sql as seed data. Also fixed BIGINT UNSIGNED -> INT on FK columns referencing shops/products/users/sales in returns-debts-expenses, units, discounts-coupons, on-account-returns and on-account-returns-integration, and added an information_schema guard to the bare ALTER in user-admin-state.sql so the whole set is genuinely re-runnable. Separately added shops.business_name_ar/_en and users.last_seen_at to the boot ALTER lists in db.ts.",
+    "tags": ["mysql", "migrations", "schema", "fresh-install", "dashboard", "run-migrations", "ER_BAD_FIELD_ERROR", "ER_NO_SUCH_TABLE"],
+    "related_bugs": ["bug-002", "bug-003", "bug-004"],
+    "occurrences": 1,
+    "last_seen": "2026-08-07T00:00:00Z"
+  }
+]

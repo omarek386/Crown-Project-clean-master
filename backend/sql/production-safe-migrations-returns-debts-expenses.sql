@@ -6,13 +6,13 @@ SET @db = DATABASE();
 -- 1) returns table
 CREATE TABLE IF NOT EXISTS returns (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  shop_id BIGINT UNSIGNED NOT NULL,
-  sale_id BIGINT UNSIGNED NULL,
-  online_order_id BIGINT UNSIGNED NULL,
+  shop_id INT NOT NULL,
+  sale_id INT NULL,
+  online_order_id INT NULL,
   return_number VARCHAR(64) NULL,
   total_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
   reason VARCHAR(255) NULL,
-  created_by_user_id BIGINT UNSIGNED NULL,
+  created_by_user_id INT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_returns_shop (shop_id),
   INDEX idx_returns_sale (sale_id),
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS returns (
 CREATE TABLE IF NOT EXISTS return_items (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   return_id BIGINT UNSIGNED NOT NULL,
-  product_id BIGINT UNSIGNED NOT NULL,
+  product_id INT NOT NULL,
   quantity INT NOT NULL DEFAULT 1,
   unit_price DECIMAL(12,2) NOT NULL DEFAULT 0,
   total DECIMAL(12,2) NOT NULL DEFAULT 0,
@@ -39,12 +39,12 @@ CREATE TABLE IF NOT EXISTS return_items (
 -- 3) customer_debts table (on-account / على الحساب)
 CREATE TABLE IF NOT EXISTS customer_debts (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  shop_id BIGINT UNSIGNED NOT NULL,
+  shop_id INT NOT NULL,
   customer_name VARCHAR(255) NOT NULL,
   customer_phone VARCHAR(64) NULL,
   total_due DECIMAL(12,2) NOT NULL DEFAULT 0,
   notes TEXT NULL,
-  created_by_user_id BIGINT UNSIGNED NULL,
+  created_by_user_id INT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_customer_debts_shop (shop_id),
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS customer_debt_payments (
   amount DECIMAL(12,2) NOT NULL,
   payment_method VARCHAR(32) NULL DEFAULT 'cash',
   notes TEXT NULL,
-  created_by_user_id BIGINT UNSIGNED NULL,
+  created_by_user_id INT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_debt_payments_debt (debt_id),
   FOREIGN KEY (debt_id) REFERENCES customer_debts(id) ON DELETE CASCADE
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS customer_debt_payments (
 CREATE TABLE IF NOT EXISTS customer_debt_items (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   debt_id BIGINT UNSIGNED NOT NULL,
-  product_id BIGINT UNSIGNED NULL,
+  product_id INT NULL,
   description VARCHAR(255) NULL,
   quantity INT NOT NULL DEFAULT 1,
   unit_price DECIMAL(12,2) NOT NULL DEFAULT 0,
@@ -83,12 +83,12 @@ CREATE TABLE IF NOT EXISTS customer_debt_items (
 -- 6) expenses table
 CREATE TABLE IF NOT EXISTS expenses (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  shop_id BIGINT UNSIGNED NOT NULL,
+  shop_id INT NOT NULL,
   category VARCHAR(64) NOT NULL,
   amount DECIMAL(12,2) NOT NULL,
   description TEXT NULL,
   expense_date DATE NOT NULL,
-  created_by_user_id BIGINT UNSIGNED NULL,
+  created_by_user_id INT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_expenses_shop (shop_id),

@@ -14,5 +14,11 @@ CREATE TABLE IF NOT EXISTS user_admin_state (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Mirror flag on users (list + login checks). Runtime also runs ALTER if missing.
--- If this line errors with ER_DUP_FIELDNAME, the column already exists — skip.
-ALTER TABLE users ADD COLUMN is_disabled TINYINT(1) NOT NULL DEFAULT 0;
+-- Guarded via information_schema so the whole file is genuinely re-runnable; a bare
+-- ALTER here made a second run fail with ER_DUP_FIELDNAME.
+SET @db = DATABASE();
+SET @col = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'users' AND COLUMN_NAME = 'is_disabled');
+SET @sql = IF(@col = 0, 'ALTER TABLE users ADD COLUMN is_disabled TINYINT(1) NOT NULL DEFAULT 0', 'SELECT 1');
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;

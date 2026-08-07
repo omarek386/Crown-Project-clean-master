@@ -49,8 +49,8 @@ DEALLOCATE PREPARE stmt;
 -- 7) sale_payments (record when on-account sale is paid)
 CREATE TABLE IF NOT EXISTS sale_payments (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  sale_id BIGINT UNSIGNED NOT NULL,
-  shop_id BIGINT UNSIGNED NOT NULL,
+  sale_id INT NOT NULL,
+  shop_id INT NOT NULL,
   amount DECIMAL(12,2) NOT NULL,
   payment_method VARCHAR(32) NULL DEFAULT 'cash',
   created_by_user_id BIGINT UNSIGNED NULL,

@@ -2,7 +2,9 @@ import dotenv from 'dotenv';
 import path from 'path';
 
 // Load .env from backend/ or repo root (same as api.ts; never depend on dist/.env)
-const backendDir = path.resolve(__dirname, '..');
+// __dirname is backend/dist when compiled, but backend/ under ts-node (npm run dev:all),
+// so only step up when we are actually inside dist.
+const backendDir = path.basename(__dirname) === 'dist' ? path.resolve(__dirname, '..') : __dirname;
 dotenv.config({ path: path.join(backendDir, '.env') });
 dotenv.config({ path: path.resolve(backendDir, '..', '.env') });
 
@@ -1454,7 +1456,9 @@ async function runInitializeDatabase() {
       await pool.execute("UPDATE branches SET name_ar = name, name_en = CASE WHEN name = 'الفرع الرئيسي' THEN 'Main Branch' ELSE name END WHERE name_ar IS NULL OR name_en IS NULL");
     } catch (_) {}
     try {
-      await pool.execute('ALTER TABLE shops ADD COLUMN default_branch_id BIGINT UNSIGNED NULL');
+      // INT, not BIGINT UNSIGNED: branches.id is INT, and fk_shops_default_branch below
+      // references it — a widened type makes the constraint fail with ER_FK_INCOMPATIBLE_COLUMNS.
+      await pool.execute('ALTER TABLE shops ADD COLUMN default_branch_id INT NULL');
     } catch (e: any) {
       if (e?.code !== 'ER_DUP_FIELDNAME') throw e;
     }
@@ -1469,7 +1473,7 @@ async function runInitializeDatabase() {
       CREATE TABLE IF NOT EXISTS user_branch_assignments (
         id INT AUTO_INCREMENT PRIMARY KEY,
         user_id INT NOT NULL,
-        branch_id BIGINT UNSIGNED NOT NULL,
+        branch_id INT NOT NULL,
         shop_id INT NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -1575,7 +1579,7 @@ async function runInitializeDatabase() {
       CREATE TABLE IF NOT EXISTS branch_inventory (
         id INT NOT NULL AUTO_INCREMENT,
         shop_id INT NOT NULL,
-        branch_id BIGINT UNSIGNED NOT NULL,
+        branch_id INT NOT NULL,
         product_id INT NOT NULL,
         qty INT NOT NULL DEFAULT 0,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -1621,11 +1625,13 @@ async function runInitializeDatabase() {
       if (e?.code !== 'ER_DUP_KEYNAME') {}
     }
 
-    await pool.execute(`
-      ALTER TABLE sales
-      MODIFY COLUMN user_id BIGINT UNSIGNED NULL;
-
-    `);
+    // Keep user_id nullable on pre-existing schemas. It must stay INT: users.id is
+    // INT, and sales_ibfk_2 references it (a widened type throws ER_FK_INCOMPATIBLE_COLUMNS).
+    try {
+      await pool.execute('ALTER TABLE sales MODIFY COLUMN user_id INT NULL');
+    } catch (e: any) {
+      if (e?.code !== 'ER_DUP_FIELDNAME') {}
+    }
 
     try {
       await pool.execute(`ALTER TABLE products ADD COLUMN image_url TEXT NULL;`);
@@ -1646,6 +1652,11 @@ async function runInitializeDatabase() {
 
     const shopColumns: Array<{ name: string; definition: string }> = [
       { name: 'business_name', definition: 'VARCHAR(255) NULL' },
+      // Queried by the shop-name COALESCE helpers above (e.g. getShopNames); previously only
+      // created by sql/production-safe-migrations.sql, which never runs at boot, so a fresh
+      // database failed with "Unknown column 'business_name_ar' in 'field list'".
+      { name: 'business_name_ar', definition: 'VARCHAR(255) NULL' },
+      { name: 'business_name_en', definition: 'VARCHAR(255) NULL' },
       { name: 'owner_name', definition: 'VARCHAR(255) NULL' },
       { name: 'activity_type', definition: 'VARCHAR(255) NULL' },
       { name: 'address', definition: 'TEXT NULL' },
@@ -1775,16 +1786,8 @@ async function runInitializeDatabase() {
         if (e?.code !== 'ER_DUP_FIELDNAME') throw e;
       }
     }
-    for (const col of [
-      { name: 'unit_id', def: 'INT NULL' },
-      { name: 'quantity_base_units', def: 'INT NULL' },
-    ]) {
-      try {
-        await pool.execute(`ALTER TABLE sale_items ADD COLUMN ${col.name} ${col.def}`);
-      } catch (e: any) {
-        if (e?.code !== 'ER_DUP_FIELDNAME') throw e;
-      }
-    }
+    // NOTE: the sale_items unit columns are added further down, after sale_items is
+    // created (~line 1936). Adding them here throws ER_NO_SUCH_TABLE on a fresh DB.
 
     try {
       await pool.execute('CREATE INDEX idx_barcode ON products (barcode)');
@@ -1946,6 +1949,17 @@ async function runInitializeDatabase() {
       await pool.execute('ALTER TABLE sale_items ADD COLUMN branch_id BIGINT UNSIGNED NULL');
     } catch (e: any) {
       if (e?.code !== 'ER_DUP_FIELDNAME') throw e;
+    }
+    // Sale items: unit columns (moved here from before the CREATE TABLE above)
+    for (const col of [
+      { name: 'unit_id', def: 'INT NULL' },
+      { name: 'quantity_base_units', def: 'INT NULL' },
+    ]) {
+      try {
+        await pool.execute(`ALTER TABLE sale_items ADD COLUMN ${col.name} ${col.def}`);
+      } catch (e: any) {
+        if (e?.code !== 'ER_DUP_FIELDNAME') throw e;
+      }
     }
     // Sale items: discount columns
     for (const col of [
@@ -2228,7 +2242,7 @@ async function runInitializeDatabase() {
       CREATE TABLE IF NOT EXISTS warehouses (
         id INT AUTO_INCREMENT PRIMARY KEY,
         shop_id INT NOT NULL,
-        branch_id BIGINT UNSIGNED NULL,
+        branch_id INT NULL,
         name VARCHAR(255) NOT NULL,
         is_main TINYINT(1) NOT NULL DEFAULT 0,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -2540,7 +2554,7 @@ async function runInitializeDatabase() {
         id INT AUTO_INCREMENT PRIMARY KEY,
         shop_id INT NOT NULL,
         order_id INT NOT NULL,
-        branch_id BIGINT UNSIGNED NULL,
+        branch_id INT NULL,
         method VARCHAR(64) NOT NULL,
         amount DECIMAL(12, 2) NOT NULL,
         reference VARCHAR(255) NULL,
@@ -2814,6 +2828,18 @@ async function runInitializeDatabase() {
       await pool.execute('ALTER TABLE users ADD COLUMN email VARCHAR(255) NULL');
     } catch (e: any) {
       if (e?.code !== 'ER_DUP_FIELDNAME') {}
+    }
+    // Online/active tracking. Most reads guard with hasColumn(), but api.ts selects it
+    // directly in at least one place, so a fresh database needs the column to exist.
+    try {
+      await pool.execute('ALTER TABLE users ADD COLUMN last_seen_at DATETIME NULL');
+    } catch (e: any) {
+      if (e?.code !== 'ER_DUP_FIELDNAME') {}
+    }
+    try {
+      await pool.execute('CREATE INDEX idx_users_last_seen_at ON users (last_seen_at)');
+    } catch (e: any) {
+      if (e?.code !== 'ER_DUP_KEYNAME') {}
     }
     try {
       await pool.execute('CREATE INDEX idx_users_shop_username ON users (shop_id, username)');

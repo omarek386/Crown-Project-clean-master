@@ -69,7 +69,7 @@ DEALLOCATE PREPARE stmt;
 -- 9) sale_payments (for on-account payment records)
 CREATE TABLE IF NOT EXISTS sale_payments (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  sale_id BIGINT UNSIGNED NOT NULL,
+  sale_id INT NOT NULL,
   amount DECIMAL(12,2) NOT NULL,
   paid_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   paid_by_user_id BIGINT UNSIGNED NULL,
