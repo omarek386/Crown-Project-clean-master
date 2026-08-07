@@ -76,13 +76,28 @@
       "count": 2,
       "tokens": 0,
       "first_read": "2026-08-07T00:54:18.747Z"
+    },
+    "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bztejdiig.output": {
+      "count": 2,
+      "tokens": 0,
+      "first_read": "2026-08-07T01:15:43.193Z"
+    },
+    "D:/Codes/freelance/Crown-Project-clean-master/backend/aiTools.ts": {
+      "count": 3,
+      "tokens": 5826,
+      "first_read": "2026-08-07T01:25:12.287Z"
+    },
+    "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bsk8e7ja8.output": {
+      "count": 2,
+      "tokens": 0,
+      "first_read": "2026-08-07T01:27:31.291Z"
     }
   },
   "files_written": [],
   "edit_counts": {},
-  "anatomy_hits": 5,
-  "anatomy_misses": 10,
-  "repeated_reads_warned": 16,
+  "anatomy_hits": 6,
+  "anatomy_misses": 12,
+  "repeated_reads_warned": 20,
   "cerebrum_warnings": 0,
-  "stop_count": 4
+  "stop_count": 8
 }

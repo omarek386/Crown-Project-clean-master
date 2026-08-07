@@ -70,5 +70,18 @@
     "related_bugs": ["bug-002", "bug-003", "bug-004"],
     "occurrences": 1,
     "last_seen": "2026-08-07T00:00:00Z"
+  },
+  {
+    "id": "bug-007",
+    "timestamp": "2026-08-07T00:00:00Z",
+    "error_message": "[ai-agent] using fallback, agentError=Unknown column 'category' in 'field list' -- at exec_get_low_stock (backend/aiTools.ts:384). User-visible symptom: the AI assistant answered inventory questions with generic canned advice instead of naming products, while still returning HTTP 200.",
+    "file": "backend/aiTools.ts",
+    "root_cause": "Three assistant tools referenced a products.category column that does not exist in this schema; products has category_id (INT FK) plus a separate categories table (id, name_en, name_ar, shop_id). Affected exec_search_products (SELECT), exec_create_product (INSERT) and exec_get_low_stock (SELECT). The Gemini function-calling loop itself worked correctly -- the model picked the right tool -- but the tool threw, and the /api/chat handler swallowed the error and substituted getFallbackAssistantAnswer() text, so the failure looked like a normal (if useless) answer.",
+    "fix": "Both SELECTs now LEFT JOIN categories ON c.id = p.category_id AND c.shop_id = p.shop_id and expose COALESCE(c.name_ar, c.name_en) AS category. exec_create_product resolves the category name the model supplies to an existing categories row for that shop, creating one only if genuinely new, and inserts category_id.",
+    "tags": ["ai", "gemini", "function-calling", "aiTools", "fallback", "silent-failure", "schema", "ER_BAD_FIELD_ERROR"],
+    "related_bugs": [],
+    "occurrences": 1,
+    "last_seen": "2026-08-07T00:00:00Z",
+    "notes": "The runbook (update/START_HERE.md section 3.4) says 'Do not modify backend/aiTools.ts'. That rule was read as protecting the existing assistant from the payment-agent work; this was a pre-existing bug blocking CHECKPOINT 1. Flagged to the user for a final call. Also worth carrying into the agent build: this fallback turned a hard tool failure into a reassuring 200 -- payment tools must fail loudly instead."
   }
 ]

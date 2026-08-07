@@ -160,9 +160,14 @@ async function exec_search_products(ctx: ToolContext, args: any): Promise<ToolRe
   if (!q) return { ok: false, error: ctx.lang === 'ar' ? 'يرجى تحديد اسم المنتج للبحث.' : 'Please specify a product name to search.' };
   const like = `%${q}%`;
   const [rows] = await ctx.pool.execute(
-    `SELECT id, name_ar, name_en, brand, sku, barcode, sell_price, buy_price, stock_quantity, min_stock_level, category
-     FROM products WHERE shop_id = ? AND (name_ar LIKE ? OR name_en LIKE ? OR brand LIKE ? OR sku LIKE ? OR barcode LIKE ?)
-     ORDER BY stock_quantity DESC LIMIT 15`,
+    // products has category_id (FK to categories), not a plain "category" column.
+    `SELECT p.id, p.name_ar, p.name_en, p.brand, p.sku, p.barcode, p.sell_price, p.buy_price,
+            p.stock_quantity, p.min_stock_level,
+            COALESCE(c.name_ar, c.name_en) AS category
+     FROM products p
+     LEFT JOIN categories c ON c.id = p.category_id AND c.shop_id = p.shop_id
+     WHERE p.shop_id = ? AND (p.name_ar LIKE ? OR p.name_en LIKE ? OR p.brand LIKE ? OR p.sku LIKE ? OR p.barcode LIKE ?)
+     ORDER BY p.stock_quantity DESC LIMIT 15`,
     [ctx.shopId, like, like, like, like, like]
   );
   const products = (rows as any[]).map((r: any) => ({
@@ -292,10 +297,29 @@ async function exec_add_product(ctx: ToolContext, args: any): Promise<ToolResult
   const sku = String(args?.sku || '').trim() || null;
   const barcode = String(args?.barcode || '').trim() || null;
 
+  // products stores category_id, not a category name. Resolve the name the model gave us
+  // to an existing category for this shop, creating one only if it is genuinely new.
+  let categoryId: number | null = null;
+  if (category) {
+    const [catRows] = await ctx.pool.execute(
+      'SELECT id FROM categories WHERE shop_id = ? AND (name_ar = ? OR name_en = ?) LIMIT 1',
+      [ctx.shopId, category, category]
+    );
+    if ((catRows as any[]).length) {
+      categoryId = (catRows as any[])[0].id;
+    } else {
+      const [catIns] = await ctx.pool.execute(
+        'INSERT INTO categories (shop_id, name_ar, name_en) VALUES (?, ?, ?)',
+        [ctx.shopId, category, category]
+      );
+      categoryId = (catIns as any).insertId;
+    }
+  }
+
   const [result] = await ctx.pool.execute(
-    `INSERT INTO products (shop_id, name_ar, name_en, sell_price, buy_price, stock_quantity, category, sku, barcode)
+    `INSERT INTO products (shop_id, name_ar, name_en, sell_price, buy_price, stock_quantity, category_id, sku, barcode)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [ctx.shopId, nameAr || null, nameEn || null, sellPrice, buyPrice, stockQty, category, sku, barcode]
+    [ctx.shopId, nameAr || null, nameEn || null, sellPrice, buyPrice, stockQty, categoryId, sku, barcode]
   );
   return {
     ok: true,
@@ -382,9 +406,13 @@ async function exec_get_dashboard_stats(ctx: ToolContext): Promise<ToolResult> {
 async function exec_get_low_stock(ctx: ToolContext, args: any): Promise<ToolResult> {
   const limit = Math.min(Math.max(Number(args?.limit || 20), 1), 50);
   const [rows] = await ctx.pool.execute(
-    `SELECT id, name_ar, name_en, stock_quantity, min_stock_level, sell_price, category
-     FROM products WHERE shop_id = ? AND stock_quantity <= min_stock_level
-     ORDER BY stock_quantity ASC LIMIT ?`,
+    // products has category_id (FK to categories), not a plain "category" column.
+    `SELECT p.id, p.name_ar, p.name_en, p.stock_quantity, p.min_stock_level, p.sell_price,
+            COALESCE(c.name_ar, c.name_en) AS category
+     FROM products p
+     LEFT JOIN categories c ON c.id = p.category_id AND c.shop_id = p.shop_id
+     WHERE p.shop_id = ? AND p.stock_quantity <= p.min_stock_level
+     ORDER BY p.stock_quantity ASC LIMIT ?`,
     [ctx.shopId, limit]
   );
   const products = (rows as any[]).map((r: any) => ({

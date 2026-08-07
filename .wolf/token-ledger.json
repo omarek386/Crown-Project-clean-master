@@ -2,19 +2,19 @@
   "version": 1,
   "created_at": "2026-08-07T00:03:20.151Z",
   "lifetime": {
-    "total_tokens_estimated": 992802,
-    "total_reads": 46,
+    "total_tokens_estimated": 2000238,
+    "total_reads": 113,
     "total_writes": 0,
     "total_sessions": 1,
-    "anatomy_hits": 11,
-    "anatomy_misses": 35,
-    "repeated_reads_blocked": 55,
-    "estimated_savings_vs_bare_cli": 1508452,
-    "real_input_tokens": 881,
-    "real_output_tokens": 231496,
-    "real_cache_read_tokens": 51264870,
-    "real_cache_creation_tokens": 972605,
-    "real_api_calls": 476
+    "anatomy_hits": 33,
+    "anatomy_misses": 80,
+    "repeated_reads_blocked": 128,
+    "estimated_savings_vs_bare_cli": 3179340,
+    "real_input_tokens": 2505,
+    "real_output_tokens": 674738,
+    "real_cache_read_tokens": 188419265,
+    "real_cache_creation_tokens": 2451158,
+    "real_api_calls": 1354
   },
   "sessions": [
     {
@@ -387,6 +387,504 @@
         "cache_read_input_tokens": 21421729,
         "cache_creation_input_tokens": 316853,
         "api_calls": 167
+      }
+    },
+    {
+      "id": "session-2026-08-07-0306",
+      "agent": "claude",
+      "started": "2026-08-07T00:06:16.881Z",
+      "ended": "2026-08-07T01:04:40.203Z",
+      "reads": [
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/update/START_HERE.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bhc6lmt2u.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/api.ts",
+          "tokens_estimated": 213719,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/db.ts",
+          "tokens_estimated": 34233,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bw1sxc9ox.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/b0gtce1mw.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bkum8hm69.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bxhvmz8y3.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bpu6tt307.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bcppb8xlw.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bzypc8r7i.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/scripts/run-migrations.ts",
+          "tokens_estimated": 495,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/sql/production-safe-migrations-on-account-paid-fields.sql",
+          "tokens_estimated": 271,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/sql/production-safe-migrations-user-admin-state.sql",
+          "tokens_estimated": 228,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/b4hgx3ve1.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [],
+      "totals": {
+        "input_tokens_estimated": 248946,
+        "output_tokens_estimated": 0,
+        "reads_count": 15,
+        "writes_count": 0,
+        "repeated_reads_blocked": 16,
+        "anatomy_lookups": 5
+      },
+      "real_usage": {
+        "input_tokens": 347,
+        "output_tokens": 97970,
+        "cache_read_input_tokens": 26122963,
+        "cache_creation_input_tokens": 343541,
+        "api_calls": 188
+      }
+    },
+    {
+      "id": "session-2026-08-07-0306",
+      "agent": "claude",
+      "started": "2026-08-07T00:06:16.881Z",
+      "ended": "2026-08-07T01:16:39.805Z",
+      "reads": [
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/update/START_HERE.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bhc6lmt2u.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/api.ts",
+          "tokens_estimated": 213719,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/db.ts",
+          "tokens_estimated": 34233,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bw1sxc9ox.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/b0gtce1mw.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bkum8hm69.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bxhvmz8y3.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bpu6tt307.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bcppb8xlw.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bzypc8r7i.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/scripts/run-migrations.ts",
+          "tokens_estimated": 495,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/sql/production-safe-migrations-on-account-paid-fields.sql",
+          "tokens_estimated": 271,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/sql/production-safe-migrations-user-admin-state.sql",
+          "tokens_estimated": 228,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/b4hgx3ve1.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bztejdiig.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [],
+      "totals": {
+        "input_tokens_estimated": 248946,
+        "output_tokens_estimated": 0,
+        "reads_count": 16,
+        "writes_count": 0,
+        "repeated_reads_blocked": 17,
+        "anatomy_lookups": 5
+      },
+      "real_usage": {
+        "input_tokens": 370,
+        "output_tokens": 101994,
+        "cache_read_input_tokens": 29014038,
+        "cache_creation_input_tokens": 350469,
+        "api_calls": 200
+      }
+    },
+    {
+      "id": "session-2026-08-07-0306",
+      "agent": "claude",
+      "started": "2026-08-07T00:06:16.881Z",
+      "ended": "2026-08-07T01:28:26.848Z",
+      "reads": [
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/update/START_HERE.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bhc6lmt2u.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/api.ts",
+          "tokens_estimated": 213719,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/db.ts",
+          "tokens_estimated": 34233,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bw1sxc9ox.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/b0gtce1mw.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bkum8hm69.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bxhvmz8y3.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bpu6tt307.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bcppb8xlw.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bzypc8r7i.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/scripts/run-migrations.ts",
+          "tokens_estimated": 495,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/sql/production-safe-migrations-on-account-paid-fields.sql",
+          "tokens_estimated": 271,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/sql/production-safe-migrations-user-admin-state.sql",
+          "tokens_estimated": 228,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/b4hgx3ve1.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bztejdiig.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/aiTools.ts",
+          "tokens_estimated": 5826,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bsk8e7ja8.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [],
+      "totals": {
+        "input_tokens_estimated": 254772,
+        "output_tokens_estimated": 0,
+        "reads_count": 18,
+        "writes_count": 0,
+        "repeated_reads_blocked": 20,
+        "anatomy_lookups": 6
+      },
+      "real_usage": {
+        "input_tokens": 439,
+        "output_tokens": 114194,
+        "cache_read_input_tokens": 38718710,
+        "cache_creation_input_tokens": 383418,
+        "api_calls": 237
+      }
+    },
+    {
+      "id": "session-2026-08-07-0306",
+      "agent": "claude",
+      "started": "2026-08-07T00:06:16.881Z",
+      "ended": "2026-08-07T01:37:53.609Z",
+      "reads": [
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/update/START_HERE.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bhc6lmt2u.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/api.ts",
+          "tokens_estimated": 213719,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/db.ts",
+          "tokens_estimated": 34233,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bw1sxc9ox.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/b0gtce1mw.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bkum8hm69.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bxhvmz8y3.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bpu6tt307.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bcppb8xlw.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bzypc8r7i.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/scripts/run-migrations.ts",
+          "tokens_estimated": 495,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/sql/production-safe-migrations-on-account-paid-fields.sql",
+          "tokens_estimated": 271,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/sql/production-safe-migrations-user-admin-state.sql",
+          "tokens_estimated": 228,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/b4hgx3ve1.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bztejdiig.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/Codes/freelance/Crown-Project-clean-master/backend/aiTools.ts",
+          "tokens_estimated": 5826,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/omare/AppData/Local/Temp/claude/D--Codes-freelance-Crown-Project-clean-master/c37ba324-8e60-40f8-9d68-a4d8007e5a53/tasks/bsk8e7ja8.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [],
+      "totals": {
+        "input_tokens_estimated": 254772,
+        "output_tokens_estimated": 0,
+        "reads_count": 18,
+        "writes_count": 0,
+        "repeated_reads_blocked": 20,
+        "anatomy_lookups": 6
+      },
+      "real_usage": {
+        "input_tokens": 468,
+        "output_tokens": 129084,
+        "cache_read_input_tokens": 43298684,
+        "cache_creation_input_tokens": 401125,
+        "api_calls": 253
       }
     }
   ],

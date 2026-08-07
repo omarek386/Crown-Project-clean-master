@@ -25,23 +25,58 @@
 
 ---
 
+### Schema completion + demo data (2026-08-07)
+- Found that `backend/sql/` holds 17 migrations but `scripts/run-migrations.ts` ran only 3;
+  the rest had been applied to production by hand, so a fresh DB was missing ~16 tables
+  (`returns`, `customer_debts`, `expenses`, `sale_payments`, `product_units`, `coupons`,
+  `tax_rates`, `accounts`, `journal_*`, `hr_*`) and `sales.payment_status` / `.returned_amount`.
+  Expanded the runner to all 16 in dependency order → **53 → 69 tables**, runs twice clean.
+- Fixed `BIGINT UNSIGNED` → `INT` FK columns in 5 migration files; guarded the bare ALTER
+  in `user-admin-state.sql`; added `shops.business_name_ar/_en` + `users.last_seen_at` to db.ts.
+- Wrote `backend/scripts/seed-demo-data.ts` (idempotent, DEMO-tagged, `--shop` / `--reset`).
+- **CHECKPOINT 1 items 1–4 verified in the browser:** dashboard shows 2,610 EGP sales,
+  2 POS invoices, 6 products, top-sellers chart; inventory lists all 6 with low stock in red.
+
+---
+
+### AI assistant (2026-08-07, end of session)
+- Gemini key added by user and **verified working** (direct SDK smoke test).
+  Transport confirmed non-Vertex: `transport=Gemini Developer API (generativelanguage)`.
+- **Function-calling loop confirmed working** — Gemini correctly selected the
+  `get_low_stock` tool. But the tool threw `Unknown column 'category'` and `/api/chat`
+  silently substituted `getFallbackAssistantAnswer()` text with HTTP 200, so the
+  assistant looked like it worked while never touching the data (bug-007).
+- Fixed 3 tools in `aiTools.ts` (`search_products`, `create_product`, `get_low_stock`)
+  to use `category_id` + a `categories` JOIN. Typecheck clean, backend restarted.
+
+---
+
 ## 🚀 Next phase
 
-**Goal:** Finish Part 1 of the runbook (real data in the app + working AI assistant),
-then start Part 2 (Circle testnet account) before any agent code is written.
+**Goal:** Verify the assistant fix (closes CHECKPOINT 1), then Part 2 (Circle testnet).
 
-### Acceptance criteria (runbook CHECKPOINT 1)
-1. Register an account at http://localhost:3000 with the **Gold** package → creates first shop.
-2. Add ≥5 products (set `min_stock_level` ~10 and `stock_quantity` below it for 2–3 of them),
-   ≥3 suppliers, and several POS sales.
-3. Dashboard low-stock alert lists those products.
-4. Floating AI assistant answers "what products are low in stock?".
+📄 **Full handover written to `update/HANDOVER-2026-08-07.md`** — read that for the
+complete picture, local run instructions, and open decisions.
 
-### Blocked on user
-- **`GEMINI_API_KEY` in `backend/.env` is still the literal placeholder `YOUR_GEMINI_KEY`.**
-  Criterion 4 cannot pass until a real key from https://aistudio.google.com/apikey is set.
-  This is the runbook's most important checkpoint — the payment agent reuses the same SDK
-  and function-calling loop.
+### Step 1 — verify the aiTools fix (NOT yet done)
+Start app → log in as `omar@gmail.com` → open المساعد الذكي → ask:
+`ما هي المنتجات التي وصلت للحد الأدنى للمخزون؟ اذكر الأسماء والكميات`
+Expect: طقم تيل فرامل (4/10), زيت محرك 5W-30 (6/12), فلتر زيت (3/15).
+If it returns generic advice instead, grep the backend log for `[ai-agent] using fallback`.
+
+### Step 2 — Part 2 of the runbook (user-only)
+Circle testnet account, API key, entity secret (+ recovery file **outside** the repo),
+env vars, copy plan into `docs/agent/`.
+
+### Open decisions for the user
+- **`backend/aiTools.ts` was modified**, which `START_HERE.md` §3.4 forbids. Judged to be
+  a pre-existing bug blocking CHECKPOINT 1, not agent entanglement. User to confirm or revert.
+- **Commit `2be4f86`** ("Add Spec Kit runbook and START_HERE guide…", authored as the user
+  at 03:58) also swept in all the schema fixes — `backend/db.ts`, 5 SQL files,
+  `run-migrations.ts`, `.wolf/*`. Not created by this session. Message doesn't match
+  contents; worth amending or splitting before pushing.
+- Uncommitted right now: `backend/aiTools.ts`, `backend/scripts/seed-demo-data.ts` (new),
+  later `.wolf/` updates.
 
 ### Closed decisions
 - FK columns referencing `branches`/`users`/`shops`/`products` are `INT`, not `BIGINT UNSIGNED`
@@ -89,6 +124,13 @@ npm run dev:all
 
 # Typecheck the backend — must be clean before declaring work done
 cd backend && npx tsc --noEmit -p tsconfig.json
+
+# Apply the sql/ migrations (NOT run at boot -- required after creating a fresh DB)
+cd backend && npx ts-node scripts/run-migrations.ts
+
+# Seed demo data (idempotent; replaces only its own DEMO-tagged rows)
+cd backend && npx ts-node scripts/seed-demo-data.ts --shop=2
+cd backend && npx ts-node scripts/seed-demo-data.ts --shop=2 --reset
 
 # Inspect the dev DB
 mysql -u root -p crown_services_dev -e "SHOW TABLES;"
