@@ -301,5 +301,25 @@
     "related_bugs": [],
     "occurrences": 1,
     "last_seen": "2026-08-12T18:30:00.000Z"
+  },
+  {
+    "id": "bug-015",
+    "timestamp": "2026-08-13T00:00:00.000Z",
+    "error_message": "User: 'there is an api key leaked in IMPLEMENTATION_SUMMARY.md' - live Gemini API key (AIzaSy...) and Cloud SQL root password committed in plaintext.",
+    "file": "IMPLEMENTATION_SUMMARY.md",
+    "root_cause": "The original hand-written summary doc pasted the real Gemini API key (line 102) and the Cloud SQL root credentials (line 11) as literal values instead of env-var names. It landed in commit b0b9ca8 ('init') and was pushed to github.com/omarek386/Crown-Project-clean-master, which is PUBLIC. Application code was never at fault - backend/api.ts and every other consumer already read process.env.GEMINI_API_KEY.",
+    "fix": "Replaced both literals with env-var references pointing at .env.example. Redaction only removes the value from HEAD - commit b0b9ca8 still contains it, so the key must be revoked in Google Cloud console and the DB password rotated. Rule: docs never carry secret VALUES, only variable NAMES.",
+    "tags": [
+      "security",
+      "secret-leak",
+      "api-key",
+      "gemini",
+      "credentials",
+      "git-history",
+      "public-repo"
+    ],
+    "related_bugs": [],
+    "occurrences": 1,
+    "last_seen": "2026-08-13T00:00:00.000Z"
   }
 ]

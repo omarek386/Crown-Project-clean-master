@@ -8,7 +8,7 @@
 - **Details**: 
   - MySQL connection pool to Google Cloud SQL
   - Database: `crown-services-last-project-db`
-  - Credentials: `root` / `crown2026`
+  - Credentials: supplied via `DB_USER` / `DB_PASSWORD` (see `.env.example`) — never commit the values
   - Automatic table initialization on startup
   - Tables created: users, shops, categories, products, sales, sale_items
 
@@ -99,7 +99,7 @@
   - Floating chat button (bottom-right)
   - Cyberpunk-styled interface
   - Gemini API integration
-  - API Key: `AIzaSyD3zXRza2kSUTyT34SRvf_hPCx6SDK3F3E`
+  - API Key: read from `GEMINI_API_KEY` (see `.env.example`) — never commit the value
   - Multi-language support
   - Message history
   - Loading states

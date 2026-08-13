@@ -53,3 +53,9 @@
 | 15:24 | Verified all 3 hashes on Base Sepolia: status=success, blocks 45383086/102/117, gasUsed ~155k, 0 ETH held | — | on-chain confirmed | ~2k |
 | 15:45 | Wrote docs/agent/SUBMISSION.md — judge-facing companion doc: problem, safety argument, 8 rules, architecture, scaling rationale, verified hashes, Q&A, honest limitations | docs/agent/SUBMISSION.md | created | ~9k |
 | 15:48 | Fixed runbook rule-order table to match RULES in policyEngine.ts:222, and pos=5 -> pos=6 | docs/agent/DEMO_RUNBOOK.md | corrected | ~2k |
+
+## Session: 2026-08-13 11:01
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:05 | Redacted leaked Gemini API key + Cloud SQL root password from summary doc; repo confirmed PUBLIC, key needs revocation | IMPLEMENTATION_SUMMARY.md, .wolf/buglog.json | secret removed from HEAD, still live in commit b0b9ca8 | ~12k |
