@@ -5,6 +5,8 @@ import path from 'path';
 import { Readable } from 'stream';
 import { pool, testConnection, initializeDatabase, ensureTaxRatesTable, ensureSuppliersTable, ensurePurchaseTables, ensureStockTransferTables, ensureBranchInventoryTable, ensureBranchInventoryColumns, normalizeBranchInventorySchema, ensureShopHasDefaultBranch, migrateStockToBranchInventory, migrateAllShopsStockToBranchInventory, populateBranchInventoryFromProducts, ensureInventoryMovementsTable, ensureStockMovementsTable, ensureAccountingTables, ensureJournalColumns, repairBranchInventoryFromProducts, ensurePrintLogsTable, enforceSingleBranchForNonMultiPlan, forceCreateBranchForEveryShop, forceEnsureBranchInventoryForProduct } from './db';
 import { resolveNotificationText, isCorruptedText, getFallbackText, buildNotificationText, parseNotificationPayload } from './notifications';
+import { ensureAgentTables } from './agent/db/schema';
+import { mountAgentRoutes } from './agent/routes/agentRoutes';
 import { requireShopCapability } from './rbacMiddleware';
 import { mountCrmRoutes } from './crmRoutes';
 import { ensureActivityLogTable, logShopActivity } from './activityLog';
@@ -617,6 +619,14 @@ testConnection().then(async () => {
     await ensureSuppliersTable();
     await ensurePurchaseTables();
     await ensureStockTransferTables();
+    await ensureAgentTables();
+    // Scheduler registration must never be able to stop the API booting.
+    try {
+      const { startAgentScheduler } = await import('./agent/orchestrator/agentScheduler');
+      startAgentScheduler();
+    } catch (schedErr: any) {
+      console.warn('[agent-scheduler] not registered:', schedErr?.message || schedErr);
+    }
     try {
       await ensureBranchInventoryTable();
     } catch (err: any) {
@@ -1602,6 +1612,11 @@ const requireRole = (...allowedRoles: string[]) => {
     next();
   };
 };
+
+// Agent routes are mounted here rather than beside mountCrmRoutes because they
+// need requireRole, which is defined just above. The agent modules themselves
+// load lazily inside the handlers — see agentRoutes.ts.
+mountAgentRoutes(app, { authenticateToken, requireRole, getShopIdOrFail });
 
 const capInventoryWrite = requireShopCapability('inventory_full', 'inventory_branch');
 const capProductListRead = requireShopCapability('view_inventory', 'pos', 'inventory_full', 'inventory_branch', 'crm_pos_pick');
@@ -8249,11 +8264,13 @@ app.get('/api/admin/reports/transactions', authenticateToken, requirePackageFeat
     const limit = Math.min(500, parseInt(req.query.limit as string, 10) || 100);
     const [salesRows] = await pool.execute(
       'SELECT id, total_amount as amount, created_at, "pos" as source FROM sales WHERE shop_id = ? AND created_at >= ? AND created_at <= ? ORDER BY created_at DESC LIMIT ?',
-      [shopId, fromStart, toEnd, limit]
+      // LIMIT must be bound as a string: MySQL 9 rejects a numeric parameter
+      // there under execute() (ER_WRONG_ARGUMENTS). `limit` is clamped above.
+      [shopId, fromStart, toEnd, String(limit)]
     ).catch(() => [[]]);
     const [onlineRows] = await pool.execute(
       'SELECT id, total as amount, created_at, "online" as source FROM online_orders WHERE shop_id = ? AND created_at >= ? AND created_at <= ? ORDER BY created_at DESC LIMIT ?',
-      [shopId, fromStart, toEnd, limit]
+      [shopId, fromStart, toEnd, String(limit)]
     ).catch(() => [[]]);
     const items = [...(salesRows as any[]).map((r) => ({ ...r, id: r.id })), ...(onlineRows as any[]).map((r) => ({ ...r, id: r.id }))];
     items.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
@@ -15994,7 +16011,8 @@ app.get('/api/vault/transactions', authenticateToken, requireRole('super_admin',
       ORDER BY vt.created_at DESC
       LIMIT ?
       `,
-      [shopId, limit]
+      // String(limit): MySQL 9 rejects a numeric LIMIT parameter under execute().
+      [shopId, String(limit)]
     );
     res.json(rows);
   } catch (error: any) {
@@ -16063,7 +16081,8 @@ app.get('/api/audit-logs', authenticateToken, requireRole('super_admin', 'shop_o
       ORDER BY al.created_at DESC
       LIMIT ?
       `,
-      [shopId, limit]
+      // String(limit): MySQL 9 rejects a numeric LIMIT parameter under execute().
+      [shopId, String(limit)]
     );
     res.json(rows);
   } catch (error: any) {

@@ -12,6 +12,7 @@
     "prestart": "npm run build"
   },
   "dependencies": {
+    "@circle-fin/developer-controlled-wallets": "^10.8.0",
     "@google-cloud/storage": "^7.19.0",
     "@google/genai": "^1.39.0",
     "bcryptjs": "^2.4.3",
@@ -30,6 +31,7 @@
     "nodemailer": "^7.0.13",
     "pg": "^8.18.0",
     "sharp": "^0.34.5",
+    "uuid": "^14.0.1",
     "xlsx": "^0.18.5",
     "zod": "3.25.76"
   },

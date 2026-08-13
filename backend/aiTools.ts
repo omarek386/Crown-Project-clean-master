@@ -413,7 +413,9 @@ async function exec_get_low_stock(ctx: ToolContext, args: any): Promise<ToolResu
      LEFT JOIN categories c ON c.id = p.category_id AND c.shop_id = p.shop_id
      WHERE p.shop_id = ? AND p.stock_quantity <= p.min_stock_level
      ORDER BY p.stock_quantity ASC LIMIT ?`,
-    [ctx.shopId, limit]
+    // LIMIT must be bound as a string: MySQL 9 rejects a numeric parameter there
+    // under execute() (ER_WRONG_ARGUMENTS). `limit` is already clamped to 1..50.
+    [ctx.shopId, String(limit)]
   );
   const products = (rows as any[]).map((r: any) => ({
     id: r.id,
@@ -433,7 +435,8 @@ async function exec_get_recent_invoices(ctx: ToolContext, args: any): Promise<To
     `SELECT id, invoice_number, total_amount, payment_method, customer_name, created_at
      FROM sales WHERE shop_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
      ORDER BY created_at DESC LIMIT ?`,
-    [ctx.shopId, limit]
+    // See exec_get_low_stock: LIMIT must be bound as a string on MySQL 9.
+    [ctx.shopId, String(limit)]
   );
   const invoices = (rows as any[]).map((r: any) => ({
     id: r.id,

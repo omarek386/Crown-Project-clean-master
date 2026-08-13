@@ -6,7 +6,15 @@
     "file": "backend/db.ts",
     "root_cause": "db.ts resolved the backend directory as path.resolve(__dirname, '..'), which is only correct for the compiled layout (backend/dist/db.js). Under `npm run dev:all` the backend runs via `npx ts-node api.ts`, so __dirname is already backend/ and dotenv looked for <repoRoot>/.env and <repoRoot>/../.env instead of backend/.env. Zero vars were injected, and because db.ts builds its mysql pool config at module scope, the pool was created with no user/password/database before api.ts's own dotenv.config() ran.",
     "fix": "Only step up a directory when actually inside dist: `const backendDir = path.basename(__dirname) === 'dist' ? path.resolve(__dirname, '..') : __dirname;` This resolves backend/.env correctly under both ts-node and compiled dist layouts.",
-    "tags": ["dotenv", "env", "ts-node", "db", "startup", "config", "dist"],
+    "tags": [
+      "dotenv",
+      "env",
+      "ts-node",
+      "db",
+      "startup",
+      "config",
+      "dist"
+    ],
     "related_bugs": [],
     "occurrences": 1,
     "last_seen": "2026-08-07T00:00:00Z"
@@ -18,8 +26,18 @@
     "file": "backend/db.ts",
     "root_cause": "branches.id is INT AUTO_INCREMENT (db.ts:1433 and api.ts:569), but four tables that declare FOREIGN KEY (branch_id) REFERENCES branches(id) declared branch_id as BIGINT UNSIGNED: user_branch_assignments, branch_inventory, warehouses, payments. Looks like a blanket branch_id -> BIGINT UNSIGNED replacement; the comment right above branch_inventory (db.ts:1575) even states all FK columns must be INT to match branches.id. MySQL requires exact type match on both sides of an FK, so the first CREATE TABLE threw and aborted runInitializeDatabase() for the whole schema. Never reproduced on existing deployments because their tables already existed.",
     "fix": "Changed branch_id to INT in the four FK-bearing tables (user_branch_assignments, branch_inventory, warehouses, payments) so it matches branches.id INT. Other branch_id columns that carry no FK were left alone.",
-    "tags": ["mysql", "foreign-key", "schema", "startup", "branch_id", "fresh-install", "ER_FK_INCOMPATIBLE_COLUMNS"],
-    "related_bugs": ["bug-001"],
+    "tags": [
+      "mysql",
+      "foreign-key",
+      "schema",
+      "startup",
+      "branch_id",
+      "fresh-install",
+      "ER_FK_INCOMPATIBLE_COLUMNS"
+    ],
+    "related_bugs": [
+      "bug-001"
+    ],
     "occurrences": 1,
     "last_seen": "2026-08-07T00:00:00Z"
   },
@@ -30,8 +48,18 @@
     "file": "backend/db.ts",
     "root_cause": "Right after CREATE TABLE sales (which declares user_id INT NULL with FOREIGN KEY (user_id) REFERENCES users(id)), an unguarded `ALTER TABLE sales MODIFY COLUMN user_id BIGINT UNSIGNED NULL` tried to widen the column. users.id is INT, so MySQL rejected the change. Unlike the surrounding ALTERs this one had no try/catch, so it aborted runInitializeDatabase().",
     "fix": "Changed to `ALTER TABLE sales MODIFY COLUMN user_id INT NULL` (keeps the intended nullability for pre-existing schemas, matches users.id) and wrapped it in the same try/catch pattern used by neighbouring statements.",
-    "tags": ["mysql", "foreign-key", "schema", "startup", "sales", "fresh-install", "ER_FK_INCOMPATIBLE_COLUMNS"],
-    "related_bugs": ["bug-002"],
+    "tags": [
+      "mysql",
+      "foreign-key",
+      "schema",
+      "startup",
+      "sales",
+      "fresh-install",
+      "ER_FK_INCOMPATIBLE_COLUMNS"
+    ],
+    "related_bugs": [
+      "bug-002"
+    ],
     "occurrences": 1,
     "last_seen": "2026-08-07T00:00:00Z"
   },
@@ -42,8 +70,19 @@
     "file": "backend/db.ts",
     "root_cause": "runInitializeDatabase() added the sale_items unit columns (unit_id, quantity_base_units) at ~line 1787, but sale_items is only created at ~line 1936. The loop catches ER_DUP_FIELDNAME only, so on a fresh DB the ER_NO_SUCH_TABLE propagated and aborted init. Never seen on existing deployments because the table was already there.",
     "fix": "Moved the unit_id / quantity_base_units loop to just after the CREATE TABLE sale_items block, next to the other sale_items ADD COLUMN loops, and left a comment at the old location explaining why it cannot run there.",
-    "tags": ["mysql", "schema", "startup", "ordering", "sale_items", "fresh-install", "ER_NO_SUCH_TABLE"],
-    "related_bugs": ["bug-002", "bug-003"],
+    "tags": [
+      "mysql",
+      "schema",
+      "startup",
+      "ordering",
+      "sale_items",
+      "fresh-install",
+      "ER_NO_SUCH_TABLE"
+    ],
+    "related_bugs": [
+      "bug-002",
+      "bug-003"
+    ],
     "occurrences": 1,
     "last_seen": "2026-08-07T00:00:00Z"
   },
@@ -54,8 +93,17 @@
     "file": "backend/db.ts",
     "root_cause": "shops.default_branch_id was added as BIGINT UNSIGNED while branches.id is INT. The ADD CONSTRAINT that follows catches all errors, so the failure was invisible and the shop -> default branch FK simply did not exist.",
     "fix": "Changed the ADD COLUMN to `default_branch_id INT NULL` so the constraint actually applies on fresh databases. Non-blocking (the column still works without the FK), and a no-op on existing databases where the column already exists.",
-    "tags": ["mysql", "foreign-key", "schema", "silent-failure", "shops", "branches"],
-    "related_bugs": ["bug-002"],
+    "tags": [
+      "mysql",
+      "foreign-key",
+      "schema",
+      "silent-failure",
+      "shops",
+      "branches"
+    ],
+    "related_bugs": [
+      "bug-002"
+    ],
     "occurrences": 1,
     "last_seen": "2026-08-07T00:00:00Z"
   },
@@ -66,8 +114,21 @@
     "file": "backend/scripts/run-migrations.ts",
     "root_cause": "backend/sql/ holds 17 migration files but scripts/run-migrations.ts only listed 3 of them. The other 14 had been applied to production by hand over time, so nothing ever applied them to a fresh database. runInitializeDatabase() in db.ts does not cover them either. Result: a newly created DB is missing the returns / return_items / customer_debts / customer_debt_items / customer_debt_payments / expenses / sale_payments / product_units / coupons / tax_rates / accounts / hr_* tables and the sales.payment_status + sales.returned_amount columns, which the dashboard and inventory pages query directly.",
     "fix": "Expanded the MIGRATIONS list in scripts/run-migrations.ts to all 16 schema files in dependency order (each file's header comment declares its prerequisite; on-account-workflow must precede on-account-paid-fields, which adds columns AFTER paid_at). Excluded seed_license_codes.sql as seed data. Also fixed BIGINT UNSIGNED -> INT on FK columns referencing shops/products/users/sales in returns-debts-expenses, units, discounts-coupons, on-account-returns and on-account-returns-integration, and added an information_schema guard to the bare ALTER in user-admin-state.sql so the whole set is genuinely re-runnable. Separately added shops.business_name_ar/_en and users.last_seen_at to the boot ALTER lists in db.ts.",
-    "tags": ["mysql", "migrations", "schema", "fresh-install", "dashboard", "run-migrations", "ER_BAD_FIELD_ERROR", "ER_NO_SUCH_TABLE"],
-    "related_bugs": ["bug-002", "bug-003", "bug-004"],
+    "tags": [
+      "mysql",
+      "migrations",
+      "schema",
+      "fresh-install",
+      "dashboard",
+      "run-migrations",
+      "ER_BAD_FIELD_ERROR",
+      "ER_NO_SUCH_TABLE"
+    ],
+    "related_bugs": [
+      "bug-002",
+      "bug-003",
+      "bug-004"
+    ],
     "occurrences": 1,
     "last_seen": "2026-08-07T00:00:00Z"
   },
@@ -78,10 +139,167 @@
     "file": "backend/aiTools.ts",
     "root_cause": "Three assistant tools referenced a products.category column that does not exist in this schema; products has category_id (INT FK) plus a separate categories table (id, name_en, name_ar, shop_id). Affected exec_search_products (SELECT), exec_create_product (INSERT) and exec_get_low_stock (SELECT). The Gemini function-calling loop itself worked correctly -- the model picked the right tool -- but the tool threw, and the /api/chat handler swallowed the error and substituted getFallbackAssistantAnswer() text, so the failure looked like a normal (if useless) answer.",
     "fix": "Both SELECTs now LEFT JOIN categories ON c.id = p.category_id AND c.shop_id = p.shop_id and expose COALESCE(c.name_ar, c.name_en) AS category. exec_create_product resolves the category name the model supplies to an existing categories row for that shop, creating one only if genuinely new, and inserts category_id.",
-    "tags": ["ai", "gemini", "function-calling", "aiTools", "fallback", "silent-failure", "schema", "ER_BAD_FIELD_ERROR"],
+    "tags": [
+      "ai",
+      "gemini",
+      "function-calling",
+      "aiTools",
+      "fallback",
+      "silent-failure",
+      "schema",
+      "ER_BAD_FIELD_ERROR"
+    ],
     "related_bugs": [],
     "occurrences": 1,
     "last_seen": "2026-08-07T00:00:00Z",
     "notes": "The runbook (update/START_HERE.md section 3.4) says 'Do not modify backend/aiTools.ts'. That rule was read as protecting the existing assistant from the payment-agent work; this was a pre-existing bug blocking CHECKPOINT 1. Flagged to the user for a final call. Also worth carrying into the agent build: this fallback turned a hard tool failure into a reassuring 200 -- payment tools must fail loudly instead."
+  },
+  {
+    "id": "bug-008",
+    "timestamp": "2026-08-07T00:00:00Z",
+    "error_message": "ER_WRONG_ARGUMENTS: Incorrect arguments to mysqld_stmt_execute -- on any pool.execute() whose SQL ends in `LIMIT ?` with a JS number bound to it.",
+    "file": "backend/aiTools.ts",
+    "root_cause": "MySQL 9.7.2 with mysql2 3.17.2 rejects a numeric bound parameter in the LIMIT clause of a prepared statement. Verified directly: execute() + LIMIT ? with a number fails, execute() + LIMIT ? with a string succeeds, query() + LIMIT ? with a number succeeds (query() interpolates client-side instead of preparing). This was completely masked by bug-007: the `Unknown column 'category'` error is raised at PREPARE time, so the statement never reached EXECUTE where this error lives. Fixing bug-007 exposed it.",
+    "fix": "Bind the already-clamped limit as a string -- `String(limit)` -- so the parameter stays bound rather than interpolated. Applied to the 2 sites in aiTools.ts (exec_get_low_stock, exec_get_recent_invoices) and the 4 in api.ts (2x /api/reports transactions at ~8251/8257, vault transactions at ~15997, audit logs at ~16067). The two report queries were worse than a 500: they carry `.catch(() => [[]])`, so they silently returned an empty list.",
+    "tags": [
+      "mysql",
+      "mysql2",
+      "prepared-statements",
+      "LIMIT",
+      "ER_WRONG_ARGUMENTS",
+      "aiTools",
+      "api",
+      "silent-failure",
+      "masked-bug"
+    ],
+    "related_bugs": [
+      "bug-007"
+    ],
+    "occurrences": 1,
+    "last_seen": "2026-08-07T00:00:00Z",
+    "notes": "Two silent-failure patterns stacked here (fallback answer + `.catch(() => [[]])`). When adding agent tools, prefer loud failures; a swallowed catch cost a whole debugging session."
+  },
+  {
+    "id": "bug-009",
+    "timestamp": "2026-08-07T00:00:00Z",
+    "error_message": "socket hang up -- from registerEntitySecretCiphertext() in @circle-fin/developer-controlled-wallets v10.8.0",
+    "file": "backend/scripts/register-entity-secret.ts",
+    "root_cause": "The SDK helper's axios transport fails against api.circle.com on this machine. Plain node https to the SAME host, path and method works: GET /v1/w3s/config/entity/publicKey returns 200 and POST /v1/w3s/config/entity/entitySecret returns a proper 400 for a bad ciphertext. Other SDK client methods (createWalletSet, createWallets) work, so it is that standalone helper specifically, not the SDK as a whole.",
+    "fix": "Do the two documented steps directly over node https: fetch the entity public key, then RSA-OAEP/SHA-256 encrypt the RAW 32 bytes (Buffer.from(secret,\"hex\"), not the hex string) and base64 it, then POST as entitySecretCiphertext. Registration succeeded first try this way and returned the recovery file.",
+    "tags": [
+      "circle",
+      "sdk",
+      "axios",
+      "socket-hang-up",
+      "entity-secret",
+      "rsa-oaep",
+      "testnet"
+    ],
+    "related_bugs": [],
+    "occurrences": 1,
+    "last_seen": "2026-08-07T00:00:00Z",
+    "notes": "Registration is one-shot. The first failed attempt did NOT reach Circle -- proven because the later attempt succeeded rather than returning already-registered. A hang-up mid-POST is genuinely ambiguous though: always verify registration state before retrying."
+  },
+  {
+    "id": "bug-010",
+    "timestamp": "2026-08-07T00:00:00Z",
+    "error_message": "Agent retried a failed execute_usdc_payment 4 times in one run; each call minted a fresh uuidv4() idempotency key.",
+    "file": "backend/agent/tools/toolHandlers.ts",
+    "root_cause": "executeUsdcPayment generated a new idempotency key and a new agent_payments row on every invocation. Gemini retries failed tool calls by default. A transport failure against Circle (a socket hang up was observed live on getWalletTokenBalance) is ambiguous -- Circle may have accepted the transfer and the response been lost -- so a retry with a NEW key would have been a second, real transfer. The key existed but protected nothing because it was never reused.",
+    "fix": "A purchase order now gets at most one agent_payments row ever. Before paying, look up any existing row for that PO: if its state is COMPLETE/SENT/CONFIRMED, refuse outright and return the existing tx hash; otherwise reuse that row AND its original idempotency key so Circle dedupes the retry into a no-op. Also return an explicit \"Do NOT retry\" to the model and say the same in the system prompt. Verified: 3 consecutive payment attempts produce 1 row with 1 key.",
+    "tags": [
+      "agent",
+      "payments",
+      "idempotency",
+      "double-spend",
+      "circle",
+      "gemini",
+      "retry",
+      "safety"
+    ],
+    "related_bugs": [
+      "bug-009"
+    ],
+    "occurrences": 1,
+    "last_seen": "2026-08-07T00:00:00Z",
+    "notes": "Found only by running the agent live -- unit tests and the policy simulation both passed. Turn-limit exhaustion also used to close a run as COMPLETED; it now marks FAILED, since the agent never declared itself done."
+  },
+  {
+    "id": "bug-011",
+    "timestamp": "2026-08-08T13:31:37.025Z",
+    "error_message": "Told the user the wallet needed native ETH and to go find a Base Sepolia faucet. It did not — Circle Gas Station sponsors gas for SCA wallets on testnet.",
+    "file": "backend/scripts/check-gas-sponsorship.ts",
+    "root_cause": "Read the networkFee returned by /v1/w3s/transactions/transfer/estimateFee as evidence that the wallet must pay it. estimateFee quotes what the NETWORK charges, not who settles it; a sponsored transaction returns the same estimate. The 403 on /v1/w3s/paymaster/policies was then misread as confirmation, when it only means the sandbox key lacks that read scope.",
+    "fix": "Stopped inferring and ran the transaction: a 0.000001 USDC self-transfer. CONFIRMED with hash 0xf524e5f1..., receipt status success, gasUsed 306993, wallet ETH balance still 0 — proving a paymaster settled it. Kept the probe as backend/scripts/check-gas-sponsorship.ts.",
+    "tags": [
+      "circle",
+      "gas",
+      "paymaster",
+      "gas-station",
+      "sca",
+      "base-sepolia",
+      "wrong-inference"
+    ],
+    "related_bugs": [
+      "bug-009"
+    ],
+    "occurrences": 1,
+    "last_seen": "2026-08-08T13:31:37.025Z"
+  },
+  {
+    "id": "bug-012",
+    "timestamp": "2026-08-12T18:20:00.000Z",
+    "error_message": "Seeder reported '2 scenario(s) do not match their target. The demo will not play as scripted.' — DEMO-FLT-003 got qty 17 (expected 20) and DEMO-BRK-001 qty 8 (expected 10).",
+    "file": "backend/agent/db/seed.ts",
+    "root_cause": "recommended_qty = deficit + units_sold_30d. The seeder owned stock (so deficit was fixed) but only READ sales history, which it never wrote. units_sold_30d is a rolling 30-day window, so as time passes old sales fall out and the computed quantity shrinks. Four days after a clean seed, FLT-003 had lost 3 of its 15 units and BRK-001 2 of its 8. The demo decayed on a timer.",
+    "fix": "Added ensureSalesHistory() to seed.ts, called before the verification query. Target units30 is derived, not declared: expectedQty - (min - stock). It deletes its own prior 'DEMO-SEED-%' invoices, recounts genuine sales, and inserts the shortfall as one sale dated NOW() - 7 days. Idempotent, and the demo now plays identically on any date. Real sales are never deleted, so an over-count still reports MISMATCH honestly.",
+    "tags": [
+      "seed",
+      "demo",
+      "sales-history",
+      "rolling-window",
+      "reproducibility",
+      "agent"
+    ],
+    "related_bugs": [],
+    "occurrences": 1,
+    "last_seen": "2026-08-12T18:20:00.000Z"
+  },
+  {
+    "id": "bug-013",
+    "timestamp": "2026-08-12T18:25:00.000Z",
+    "error_message": "Three agent runs (7, 8, 9) existed that no human started, spending 1.26 USDC of a 15.02 USDC testnet balance unattended.",
+    "file": "backend/.env",
+    "root_cause": "AGENT_CRON was '0 */6 * * *' and the scheduler registers on every backend boot. All three runs carry trigger_type SCHEDULED; the UI button sends MANUAL (agent/routes/agentRoutes.ts:34), so the cron fired them, not the user. At up to 0.78 USDC per run this drains the wallet in under a week, and a tick landing mid-recording consumes the seeded scenarios, banks spend against the daily cap and starts 24h reorder cooldowns — so the take denies everything for reasons the demo script does not explain.",
+    "fix": "Set AGENT_CRON=0 4 * * * and restarted. The scheduler stays registered and genuinely autonomous (that is the feature being demonstrated) but cannot fire during a recording session. Documented in DEMO_RUNBOOK.md §4 with the diagnostic: check the trigger column via scripts/inspect-agent-runs.ts.",
+    "tags": [
+      "cron",
+      "scheduler",
+      "demo",
+      "testnet",
+      "wallet",
+      "env"
+    ],
+    "related_bugs": [],
+    "occurrences": 1,
+    "last_seen": "2026-08-12T18:25:00.000Z"
+  },
+  {
+    "id": "bug-014",
+    "timestamp": "2026-08-12T18:30:00.000Z",
+    "error_message": "npm run dev:all started the frontend on http://localhost:3001 instead of 3000.",
+    "file": "backend/.env",
+    "root_cause": "Stopping the background dev:all task killed the wrapper but left the Next and ts-node children holding ports 3000 and 5001. Next silently falls forward to the next free port, so the restart looked successful while the old process was still serving 3000.",
+    "fix": "Killed the orphans by port before restarting: Get-NetTCPConnection -LocalPort <p> -State Listen -> Stop-Process -Id <pid> -Force. Check 3000 AND 5001; the backend orphan is the more dangerous of the two because a stale ts-node serves stale code and env. Added to DEMO_RUNBOOK.md §8.",
+    "tags": [
+      "ports",
+      "dev-server",
+      "windows",
+      "orphan-process",
+      "ts-node"
+    ],
+    "related_bugs": [],
+    "occurrences": 1,
+    "last_seen": "2026-08-12T18:30:00.000Z"
   }
 ]

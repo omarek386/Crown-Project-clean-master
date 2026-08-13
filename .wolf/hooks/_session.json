@@ -18,7 +18,7 @@
       "first_read": "2026-08-07T00:10:36.373Z"
     },
     "D:/Codes/freelance/Crown-Project-clean-master/backend/db.ts": {
-      "count": 13,
+      "count": 14,
       "tokens": 34233,
       "first_read": "2026-08-07T00:10:36.652Z"
     },
@@ -83,7 +83,7 @@
       "first_read": "2026-08-07T01:15:43.193Z"
     },
     "D:/Codes/freelance/Crown-Project-clean-master/backend/aiTools.ts": {
-      "count": 3,
+      "count": 5,
       "tokens": 5826,
       "first_read": "2026-08-07T01:25:12.287Z"
     },
@@ -91,13 +91,33 @@
       "count": 2,
       "tokens": 0,
       "first_read": "2026-08-07T01:27:31.291Z"
+    },
+    "D:/Codes/freelance/Crown-Project-clean-master/backend/agent/db/seed.ts": {
+      "count": 3,
+      "tokens": 0,
+      "first_read": "2026-08-08T12:49:30.827Z"
+    },
+    "D:/Codes/freelance/Crown-Project-clean-master/backend/agent/policy/contextLoader.ts": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-08-08T14:16:37.300Z"
+    },
+    "D:/Codes/freelance/Crown-Project-clean-master/backend/agent/db/schema.ts": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-08-08T14:28:36.290Z"
+    },
+    "D:/Codes/freelance/Crown-Project-clean-master/backend/agent/policy/policyEngine.ts": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-08-12T11:42:36.441Z"
     }
   },
   "files_written": [],
   "edit_counts": {},
   "anatomy_hits": 6,
-  "anatomy_misses": 12,
-  "repeated_reads_warned": 20,
+  "anatomy_misses": 16,
+  "repeated_reads_warned": 25,
   "cerebrum_warnings": 0,
-  "stop_count": 8
+  "stop_count": 34
 }
