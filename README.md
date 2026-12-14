@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:21384A,55:396685,100:79ADAD&height=210&section=header&text=Crown%20Services%20ERP&fontSize=46&fontColor=ffffff&fontAlignY=38&desc=Multi-Tenant%20SaaS%20ERP%20%C2%B7%20Gemini%20AI%20%26%20OCR%20%C2%B7%20Autonomous%20USDC%20Procurement&descSize=16&descAlignY=62&descColor=E2F1F1" alt="Crown Services ERP Banner" width="100%" />
+<img src="assets/banner.svg" alt="Crown Services ERP Banner" width="100%" />
 
 <br />
 
@@ -455,6 +455,6 @@ Crown-Project-clean-master/
 
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:79ADAD,45:396685,100:21384A&height=110&section=footer" alt="Crown Services ERP Footer" width="100%" />
+<img src="assets/footer.svg" alt="Crown Services ERP Footer" width="100%" />
 
 </div>
